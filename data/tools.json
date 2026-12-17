@@ -32,6 +32,17 @@
         "gpa"
       ],
       "icon": "book"
+    },
+    {
+      "id": "roomsense",
+      "title": "RoomSense 智慧教室",
+      "description": "概念示範：教室物聯網感測器（雷達、CO₂、溫濕度、音量、光照）結合課表，推薦真正空著又舒適的教室。感測資料為模擬。",
+      "category": "course",
+      "tags": [
+        "classroom",
+        "iot"
+      ],
+      "icon": "search"
     }
   ]
 }

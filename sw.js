@@ -11,7 +11,7 @@
 //
 // 改動下面的 SHELL 清單時, 記得把 CACHE_VERSION 往上加一版, 舊快取才會被丟掉。
 
-const CACHE_VERSION = "ntuttools-v5";
+const CACHE_VERSION = "ntuttools-v6";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
@@ -62,6 +62,9 @@ const SHELL = [
   "js/tools/credit-master/grades.js",
   "js/tools/credit-master/storage.js",
   "js/tools/credit-master/credit-master.css",
+  "js/tools/roomsense/index.js",
+  "js/tools/roomsense/sensors.js",
+  "js/tools/roomsense/roomsense.css",
   "pages/home.html",
   "pages/tools.html",
   "pages/tool.html",

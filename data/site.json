@@ -50,6 +50,10 @@
     "class": {
       "label": "班級",
       "color": "#7dff95"
+    },
+    "iot": {
+      "label": "IoT",
+      "color": "#ffbc5e"
     }
   }
 }

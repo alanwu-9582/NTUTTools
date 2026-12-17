@@ -1,0 +1,380 @@
+/* js/tools/roomsense/roomsense.css — RoomSense demo, per _DOCS/Design/介面設計規範.md.
+   Tokens are scoped to .rs-root (spec §1.1) and follow the OS light/dark setting.
+   Accent = the site's existing primary (user-specified accent, spec §1.3). */
+
+/* ================= tokens (§1) ================= */
+.rs-root {
+  --rs-window: #1c1c1e;
+  --rs-content: #232325;
+  --rs-elevated: #2c2c2e;
+  --rs-control: #3a3a3c;
+  --rs-control-hover: #444447;
+  --rs-fill: rgba(120, 120, 128, 0.24);
+  --rs-fill-strong: rgba(120, 120, 128, 0.36);
+  --rs-label: #f5f5f7;
+  --rs-secondary: #a1a1a6;
+  --rs-tertiary: #6e6e73;
+  --rs-separator: rgba(255, 255, 255, 0.10);
+  --rs-separator-hex: #3a3a3d;
+  --rs-seg-selected: #636366;
+  --rs-accent: #7ba7a7;
+  --rs-accent-hover: #91b5b6;
+  --rs-accent-soft: rgba(123, 167, 167, 0.22);
+  --rs-on-accent: #1c1c1e;
+  --rs-red: #ff453a;
+  --rs-orange: #ff9f0a;
+  --rs-green: #30d158;
+  --rs-gray: #98989d;
+
+  --rs-h: 30px; /* control height (§0.1) */
+  --rs-font: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", system-ui, -apple-system, "PingFang TC", Inter, "Noto Sans CJK TC", "Noto Sans", sans-serif;
+  --rs-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  .rs-root {
+    --rs-window: #f5f5f7;
+    --rs-content: #ffffff;
+    --rs-elevated: #ffffff;
+    --rs-control: #ffffff;
+    --rs-control-hover: #f2f2f5;
+    --rs-fill: rgba(120, 120, 128, 0.12);
+    --rs-fill-strong: rgba(120, 120, 128, 0.20);
+    --rs-label: #1d1d1f;
+    --rs-secondary: #6e6e73;
+    --rs-tertiary: #a1a1a6;
+    --rs-separator: rgba(0, 0, 0, 0.10);
+    --rs-separator-hex: #e0e0e5;
+    --rs-seg-selected: #ffffff;
+    --rs-accent: #166f71;
+    --rs-accent-hover: #105a5c;
+    --rs-accent-soft: rgba(22, 111, 113, 0.14);
+    --rs-on-accent: #ffffff;
+    --rs-red: #ff3b30;
+    --rs-orange: #ff9500;
+    --rs-green: #34c759;
+    --rs-gray: #8e8e93;
+    color-scheme: light;
+  }
+}
+/* Increase contrast (§12.2). */
+@media (prefers-contrast: more) {
+  .rs-root { --rs-separator: rgba(127, 127, 127, 0.20); --rs-separator-hex: var(--rs-tertiary); }
+}
+/* Touch: 44 tall targets (§12.4). */
+@media (pointer: coarse) {
+  .rs-root { --rs-h: 44px; }
+}
+
+/* ================= frame & layout (§6) ================= */
+.rs-root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--rs-font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--rs-label);
+  background: var(--rs-window);
+  border: 1px solid var(--rs-separator-hex);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.rs-root [hidden] { display: none !important; }
+.rs-root *, .rs-root *::before, .rs-root *::after { box-sizing: border-box; }
+.rs-root button, .rs-root select { font: inherit; color: inherit; }
+
+.rs-toolbar { padding: 16px 24px 12px; }
+.rs-toolbar .rs-seg { width: 100%; }
+
+.rs-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px; /* settings column ≥ 340, fixed so it never jumps (§6.3) */
+  gap: 16px;
+  padding: 0 24px 16px;
+  height: min(74vh, 860px);
+  min-height: 420px;
+}
+.rs-content, .rs-settings { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+.rs-settings { padding-left: 16px; border-left: 1px solid var(--rs-separator); }
+
+/* Only the overflowing block scrolls; gutter always reserved (§4.18, §6.5). */
+.rs-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rs-fill-strong) transparent;
+}
+.rs-scroll::-webkit-scrollbar { width: 11px; }
+.rs-scroll::-webkit-scrollbar-track { background: transparent; }
+.rs-scroll::-webkit-scrollbar-thumb { background: var(--rs-fill-strong); border: 2px solid transparent; background-clip: content-box; border-radius: 3px; min-height: 36px; }
+.rs-scroll::-webkit-scrollbar-thumb:hover { background: var(--rs-tertiary); border-width: 0; background-clip: border-box; }
+
+/* Narrow window: stack, and let the page scroll instead of two tiny scroll areas. */
+@media (max-width: 960px) {
+  .rs-body { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+  .rs-settings { order: -1; padding-left: 0; border-left: 0; padding-bottom: 12px; border-bottom: 1px solid var(--rs-separator); }
+  .rs-scroll { overflow: visible; }
+}
+
+.rs-statusbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  min-height: 30px; padding: 5px 24px;
+  font-size: 12px; color: var(--rs-secondary);
+  border-top: 1px solid var(--rs-separator);
+  font-variant-numeric: tabular-nums;
+}
+.rs-statusbar > span + span::before { content: "·"; margin-right: 6px; }
+.rs-live { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
+.rs-live .rs-dot { background: var(--rs-green); }
+
+/* ================= type (§2.2) =================
+   Clear steps: large 26 → title2 18 → title3 16 → body 14 → caption 12,
+   and weight/colour change with size so each level reads at a glance. */
+.rs-large { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.rs-title2 { margin: 8px 0 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.rs-title3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.rs-headline { margin: 0; font-size: 14px; font-weight: 600; }
+.rs-subtitle { margin-top: 4px; font-size: 14px; color: var(--rs-secondary); }
+.rs-subtitle strong { color: var(--rs-label); font-weight: 600; }
+.rs-caption { font-size: 12px; color: var(--rs-secondary); }
+.rs-root mark.hl { background: var(--rs-accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+.rs-stack { display: flex; flex-direction: column; gap: 10px; }
+.rs-stack .rs-pair > .rs-btn { width: 100%; }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-chip {
+  display: inline-flex; align-items: center; height: var(--rs-h); padding: 0 12px; border-radius: 6px;
+  background: var(--rs-accent-soft); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.rs-picker { display: flex; flex-direction: column; gap: 14px; }
+.rs-picker-foot { display: flex; gap: 10px; justify-content: flex-end; width: 100%; }
+
+/* Text field (§4.6): focus shown by background, not by a border change. */
+.rs-input {
+  width: 100%; height: var(--rs-h); padding: 0 8px; font: inherit; color: var(--rs-label);
+  background: var(--rs-control); border: 1px solid var(--rs-separator-hex); border-radius: 7px;
+}
+.rs-input::placeholder { color: var(--rs-tertiary); }
+.rs-input:focus { outline: none; background: var(--rs-control-hover); }
+.rs-section { display: flex; flex-direction: column; gap: 5px; }
+.rs-section-title {
+  margin: 10px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+  color: var(--rs-secondary);
+}
+.rs-settings > .rs-section:first-child .rs-section-title { margin-top: 0; }
+.rs-settings-group { display: flex; flex-direction: column; gap: 12px; }
+
+.rs-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rs-field-label { font-size: 13px; color: var(--rs-secondary); }
+.rs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 480px) { .rs-pair { grid-template-columns: 1fr; gap: 10px; } }
+.rs-section > .rs-field + .rs-field { margin-top: 5px; }
+
+/* ================= buttons (§4.1) ================= */
+.rs-btn {
+  height: var(--rs-h); padding: 0 12px; border: 0; border-radius: 7px; cursor: pointer;
+  background: var(--rs-fill); color: var(--rs-label); white-space: nowrap;
+}
+.rs-btn:hover { background: var(--rs-fill-strong); }
+.rs-btn.is-primary { background: var(--rs-accent); color: var(--rs-on-accent); font-weight: 600; }
+.rs-btn.is-primary:hover { background: var(--rs-accent-hover); }
+.rs-btn.is-plain { background: transparent; color: var(--rs-accent); align-self: flex-start; padding: 0 8px; margin-left: -8px; }
+.rs-btn.is-plain:hover { background: var(--rs-fill); }
+.rs-btn:disabled, .rs-btn.is-primary:disabled { background: var(--rs-fill); color: var(--rs-tertiary); font-weight: 400; cursor: default; }
+.rs-section > .rs-btn { width: 100%; margin-top: 5px; }
+.rs-content > .rs-btn:not(.is-plain) { align-self: stretch; flex: 0 0 auto; }
+.rs-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* No outlines on focus; focus shows as an inner change (spec "互動元件"). */
+.rs-root :is(button, select):focus { outline: none; }
+.rs-btn:focus-visible { background: var(--rs-fill-strong); text-decoration: underline; text-underline-offset: 3px; }
+.rs-btn.is-primary:focus-visible { background: var(--rs-accent-hover); }
+
+/* ================= segmented (§4.2) ================= */
+.rs-seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  height: var(--rs-h); padding: 2px; border-radius: 7px; background: var(--rs-fill);
+}
+.rs-seg-item {
+  position: relative; min-width: 0; padding: 0 6px; border: 0; border-radius: 5.5px; cursor: pointer;
+  background: transparent; font-size: 13px; color: var(--rs-label);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* 1 px divider between unselected neighbours, inset 5 top/bottom. */
+.rs-seg-item + .rs-seg-item::before {
+  content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 1px; background: var(--rs-separator);
+}
+.rs-seg-item[aria-checked="true"]::before, .rs-seg-item[aria-checked="true"] + .rs-seg-item::before { display: none; }
+.rs-seg-item:hover:not([aria-checked="true"]) { background: var(--rs-fill); }
+.rs-seg-item[aria-checked="true"] {
+  background: var(--rs-seg-selected); font-weight: 600; box-shadow: 0 0.6px 1.5px rgba(0, 0, 0, 0.25);
+}
+.rs-seg-item:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ================= stepper (§4.3) ================= */
+.rs-step {
+  display: grid; grid-template-columns: var(--rs-h) minmax(calc(var(--rs-h) * 2), 1fr) var(--rs-h); /* middle ≥ 2 × arrow (§4.3) */
+  height: var(--rs-h); border-radius: 7px; background: var(--rs-fill);
+}
+.rs-step-arrow { border: 0; background: transparent; cursor: pointer; font-size: 17px; line-height: 1; color: var(--rs-label); border-radius: 7px; }
+.rs-step-arrow:hover:not(:disabled) { background: var(--rs-fill); }
+.rs-step-arrow:disabled { color: var(--rs-tertiary); cursor: default; }
+.rs-step-arrow:focus-visible { background: var(--rs-fill-strong); }
+.rs-step-value {
+  appearance: none; min-width: 0; margin: 2px 0; padding: 0 6px; border: 0; border-radius: 5.5px; cursor: pointer;
+  background: var(--rs-seg-selected); text-align: center; text-align-last: center;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rs-step-value:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.rs-root option { background: var(--rs-elevated); color: var(--rs-label); }
+
+/* ================= dropdown (§4.6) ================= */
+.rs-select { position: relative; display: block; }
+.rs-select select {
+  appearance: none; width: 100%; height: var(--rs-h); padding: 0 26px 0 8px; cursor: pointer;
+  background: var(--rs-control); border: 1px solid var(--rs-separator-hex); border-radius: 7px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rs-select select:hover { background: var(--rs-control-hover); }
+.rs-select select:focus-visible { background: var(--rs-control-hover); text-decoration: underline; text-underline-offset: 3px; }
+/* chevron, right side (§4.6) */
+.rs-select::after {
+  content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px;
+  border-right: 1.5px solid var(--rs-secondary); border-bottom: 1.5px solid var(--rs-secondary);
+  transform: rotate(45deg); pointer-events: none;
+}
+
+/* ================= switch (§4 Switch) ================= */
+.rs-switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: var(--rs-h); margin-top: 5px; padding: 0; border: 0; background: transparent;
+  cursor: pointer; text-align: left; color: var(--rs-label);
+}
+.rs-switch {
+  position: relative; flex: 0 0 auto; width: 50px; height: 30px; border-radius: 15px;
+  background: var(--rs-content); box-shadow: inset 0 0 0 1px var(--rs-separator-hex);
+  transition: background 180ms ease;
+}
+.rs-switch-thumb {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px;
+  background: var(--rs-secondary); transition: transform 180ms ease, background 180ms ease;
+}
+.rs-switch-row[aria-checked="true"] .rs-switch { background: var(--rs-accent); box-shadow: none; }
+.rs-switch-row[aria-checked="true"] .rs-switch-thumb { transform: translateX(20px); background: var(--rs-on-accent); }
+.rs-switch-row:focus-visible > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ================= badges & status (§1.2, §4.8) ================= */
+.rs-badge {
+  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  height: 20px; padding: 0 7px; border-radius: 5px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--rs-label); background: color-mix(in srgb, var(--rs-gray) 14%, transparent);
+}
+.rs-dot { width: 7px; height: 7px; border-radius: 2px; background: var(--rs-gray); flex: 0 0 auto; }
+.rs-badge.is-ok { background: color-mix(in srgb, var(--rs-green) 14%, transparent); }
+.rs-badge.is-ok .rs-dot { background: var(--rs-green); }
+.rs-badge.is-warn { background: color-mix(in srgb, var(--rs-orange) 14%, transparent); }
+.rs-badge.is-warn .rs-dot { background: var(--rs-orange); }
+.rs-badge.is-danger { background: color-mix(in srgb, var(--rs-red) 14%, transparent); }
+.rs-badge.is-danger .rs-dot { background: var(--rs-red); }
+
+/* ================= cards (§4.9) ================= */
+.rs-content-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.rs-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-auto-rows: 1fr;
+  gap: 14px; flex: 0 0 auto;
+}
+.rs-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  aspect-ratio: 3 / 2; min-width: 0; padding: 14px; cursor: pointer; text-align: left;
+  background: var(--rs-content); border: 1px solid var(--rs-separator-hex); border-radius: 12px;
+}
+.rs-card[style*="span"] { aspect-ratio: auto; }
+.rs-card:hover { border-color: var(--rs-tertiary); }
+.rs-card:focus-visible { background: var(--rs-control-hover); }
+.rs-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-width: 0; }
+.rs-card-titles { display: flex; flex-direction: column; min-width: 0; }
+.rs-card-name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.rs-card-sub { font-size: 12px; color: var(--rs-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-card-occ { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; }
+.rs-card-course { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-card-more { color: var(--rs-secondary); font-weight: 400; }
+.rs-card.is-busy { background: var(--rs-window); }
+.rs-card.is-busy .rs-card-name { color: var(--rs-secondary); }
+.rs-card-score { font-family: var(--rs-mono); font-size: 12px; font-weight: 400; color: var(--rs-secondary); }
+.rs-card-metrics { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; }
+
+.rs-metric, .rs-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rs-metric-label { font-size: 12px; color: var(--rs-secondary); white-space: nowrap; }
+.rs-metric-value { font-family: var(--rs-mono); font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Tiles form full rectangles: 3 × n, 2 × n when narrow, aspect 3 : 1 (§4.9). */
+.rs-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: 0 0 auto; }
+.rs-tile {
+  justify-content: center; aspect-ratio: 3 / 1; padding: 10px 14px;
+  background: var(--rs-content); border: 1px solid var(--rs-separator-hex); border-radius: 12px;
+}
+.rs-tile .rs-metric-value { font-size: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1180px) {
+  .rs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rs-tiles.is-3 > :nth-child(3):last-child { grid-column: span 2; aspect-ratio: 6 / 1; }
+}
+
+/* ================= group boxes (§4.11) ================= */
+.rs-group {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; flex: 0 0 auto;
+  background: var(--rs-content); border: 1px solid var(--rs-separator-hex); border-radius: 10px;
+}
+.rs-group p { margin: 0; color: var(--rs-secondary); }
+.rs-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rs-reason .rs-title3::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 2px;
+  vertical-align: 2px; background: var(--rs-gray);
+}
+.rs-reason.is-ok .rs-title3::before { background: var(--rs-green); }
+.rs-reason.is-warn .rs-title3::before { background: var(--rs-orange); }
+.rs-reason.is-danger .rs-title3::before { background: var(--rs-red); }
+
+/* ================= schedule strip ================= */
+.rs-sched { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.rs-sched-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px;
+  font-size: 12px; border-radius: 5px;
+  background: color-mix(in srgb, var(--rs-green) 14%, transparent);
+}
+.rs-sched-cell.is-busy { background: var(--rs-fill); color: var(--rs-secondary); }
+.rs-sched-cell.is-now { box-shadow: inset 0 0 0 2px var(--rs-accent); font-weight: 600; }
+.rs-sched-time { font-family: var(--rs-mono); color: var(--rs-secondary); }
+
+/* ================= chart (§8.1) ================= */
+.rs-chart svg { display: block; width: 100%; height: auto; }
+.rs-chart-grid { stroke: var(--rs-separator); stroke-width: 1; }
+.rs-chart-limit { stroke: var(--rs-red); stroke-width: 1; stroke-dasharray: 4 4; }
+.rs-chart-line { fill: none; stroke: var(--rs-accent); stroke-width: 2; stroke-linejoin: round; }
+.rs-chart-hit { fill: transparent; }
+.rs-chart-hit:hover { fill: var(--rs-accent); }
+.rs-chart-axis { fill: var(--rs-secondary); font-family: var(--rs-mono); font-size: 10px; text-anchor: end; }
+
+/* ================= empty state (§4.16) ================= */
+.rs-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 40px 0; text-align: center; }
+.rs-empty-title { font-size: 16px; font-weight: 600; }
+.rs-empty-msg { color: var(--rs-secondary); }
+
+/* ================= motion (§12.3) ================= */
+@media (prefers-reduced-motion: reduce) {
+  .rs-switch, .rs-switch-thumb { transition: none; }
+}
+
+/* ================= current class (like room-info's 現在 card) ================= */
+.rs-group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--rs-secondary); }
+.rs-current .rs-group-label::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 2px; vertical-align: 1px; background: var(--rs-green); }
+.rs-current.is-busy .rs-group-label::before { background: var(--rs-accent); }
+.rs-current-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.rs-current-slot { font-family: var(--rs-mono); font-size: 13px; color: var(--rs-secondary); min-width: 4.5em; }
+.rs-current-name { font-size: 18px; font-weight: 600; }
+.rs-current-name.is-none { color: var(--rs-secondary); font-weight: 400; font-size: 16px; }
+.rs-current-class { font-size: 13px; color: var(--rs-secondary); }
